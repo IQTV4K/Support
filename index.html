@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IQTV 4K - المتجر المعتمد لاشتراكات IPTV والأجهزة العالمية</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              blue: '#0066ff',
+              'blue-hover': '#0052cc',
+              gold: '#d4af37',
+              'gold-hover': '#bfa030',
+              emerald: '#10b981',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Alpine.js CDN for state & interactions -->
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+  <style>
+    /* Premium custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    
+    /* Subtle custom grid pattern */
+    .tech-grid {
+      background-size: 40px 40px;
+      background-image: 
+        linear-gradient(to right, rgba(15, 23, 42, 0.015) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.015) 1px, transparent 1px);
+    }
+
+    /* Glow utilities for elegant light mode */
+    .glow-blue {
+      box-shadow: 0 10px 30px rgba(0, 102, 255, 0.06);
+    }
+    .glow-gold {
+      box-shadow: 0 10px 30px rgba(212, 175, 55, 0.06);
+    }
+    .text-gradient-blue {
+      background: linear-gradient(135deg, #0066ff 0%, #1d4ed8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .text-gradient-gold {
+      background: linear-gradient(135deg, #b45309 0%, #d4af37 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+  </style>
+</head>
+<body 
+  x-data="appState()" 
+  :dir="lang === 'ar' ? 'rtl' : 'ltr'" 
+  :lang="lang"
+  class="min-h-screen text-slate-800 bg-[#f8fafc] tech-grid transition-colors duration-300 antialiased"
+>
+
+  <!-- Background Ambient Lights -->
+  <div class="absolute top-[10%] left-[5%] w-[30vw] h-[30vw] rounded-full bg-brand-blue/5 blur-[100px] pointer-events-none -z-10 animate-pulse"></div>
+  <div class="absolute top-[40%] right-[5%] w-[40vw] h-[40vw] rounded-full bg-brand-gold/5 blur-[120px] pointer-events-none -z-10 animate-pulse"></div>
+
+  <!-- FIXED GLASSY HEADER -->
+  <header 
+    :class="shrunk ? 'bg-white/90 backdrop-blur-md py-3 shadow-md shadow-slate-100/40 border-slate-200/80' : 'bg-white/60 backdrop-blur-sm py-5 border-slate-100'"
+    class="fixed top-0 inset-x-0 z-40 transition-all duration-300 border-b"
+    @scroll.window="shrunk = (window.scrollY > 50)"
+  >
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between gap-4">
+        
+        <!-- Logo Brand -->
+        <a href="#hero" class="flex items-center gap-2.5 shrink-0 group">
+          <div class="w-10 h-10 rounded-xl border border-brand-blue/40 bg-white shadow-sm flex flex-col items-center justify-center font-black text-brand-blue text-[10px] leading-none transition-transform group-hover:scale-105">
+            <span>IQTV</span>
+            <span class="text-brand-gold">4K</span>
+          </div>
+          <div class="hidden sm:block" :class="lang === 'ar' ? 'text-right' : 'text-left'">
+            <h1 class="text-sm font-black text-slate-900 tracking-tight leading-none" x-text="t('siteName')">IQTV 4K</h1>
+            <span class="text-[9px] text-slate-500 font-medium" x-text="t('siteTagline')"></span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+          <a href="#hero" class="px-4 py-2 rounded-lg text-xs font-bold transition-all" :class="activeSection === 'hero' ? 'bg-white text-brand-blue shadow-sm' : 'text-slate-600 hover:text-slate-900'" @click="activeSection = 'hero'" x-text="t('navHero')">الرئيسية</a>
+          <a href="#servers" class="px-4 py-2 rounded-lg text-xs font-bold transition-all" :class="activeSection === 'servers' ? 'bg-white text-brand-blue shadow-sm' : 'text-slate-600 hover:text-slate-900'" @click="activeSection = 'servers'" x-text="t('navServers')">السيرفرات والتحميل</a>
+          <a href="#calculator" class="px-4 py-2 rounded-lg text-xs font-bold transition-all" :class="activeSection === 'calculator' ? 'bg-white text-brand-blue shadow-sm' : 'text-slate-600 hover:text-slate-900'" @click="activeSection = 'calculator'" x-text="t('navCalculator')">حاسبة الباقات</a>
+          <a href="#about" class="px-4 py-2 rounded-lg text-xs font-bold transition-all" :class="activeSection === 'about' ? 'bg-white text-brand-blue shadow-sm' : 'text-slate-600 hover:text-slate-900'" @click="activeSection = 'about'" x-text="t('navAbout')">مزايا الضمان</a>
+        </nav>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-2">
+          <!-- Lang Toggle -->
+          <button 
+            @click="toggleLang()"
+            class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer border border-slate-200/40"
+          >
+            <svg class="w-4 h-4 text-brand-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 002 2h2a2.5 2.5 0 002.5-2.5V14a2 2 0 00-2-2h-.5a2 2 0 01-2-2 2 2 0 00-2-2H12a3 3 0 01-3-3V3.935M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            <span x-text="lang === 'ar' ? 'English 🌐' : 'العربية 🌐'">English 🌐</span>
+          </button>
+
+          <!-- WhatsApp Button -->
+          <a 
+            href="https://wa.me/9647740393776"
+            target="_blank"
+            class="hidden sm:flex px-4 py-2.5 rounded-xl bg-brand-blue hover:bg-brand-blue-hover text-white text-xs font-bold transition-all items-center gap-2 shadow-sm shadow-blue-200"
+          >
+            <svg class="w-4 h-4 animate-bounce" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
+            <span x-text="t('whatsAppBtn')">تفعيل واتساب مباشر</span>
+          </a>
+
+          <!-- Mobile Hamburger -->
+          <button 
+            @click="mobileMenuOpen = !mobileMenuOpen"
+            class="md:hidden w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-700 hover:text-slate-900 hover:bg-slate-200"
+          >
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div 
+      x-show="mobileMenuOpen" 
+      x-transition
+      class="md:hidden border-t border-slate-200 mt-3 px-4 py-4 bg-white/95 backdrop-blur-lg flex flex-col gap-2.5"
+    >
+      <a href="#hero" @click="mobileMenuOpen = false; activeSection = 'hero'" class="p-3 rounded-xl text-xs font-black" :class="activeSection === 'hero' ? 'bg-brand-blue/5 text-brand-blue' : 'text-slate-600'" x-text="t('navHero')">الرئيسية</a>
+      <a href="#servers" @click="mobileMenuOpen = false; activeSection = 'servers'" class="p-3 rounded-xl text-xs font-black" :class="activeSection === 'servers' ? 'bg-brand-blue/5 text-brand-blue' : 'text-slate-600'" x-text="t('navServers')">السيرفرات والتحميل</a>
+      <a href="#calculator" @click="mobileMenuOpen = false; activeSection = 'calculator'" class="p-3 rounded-xl text-xs font-black" :class="activeSection === 'calculator' ? 'bg-brand-blue/5 text-brand-blue' : 'text-slate-600'" x-text="t('navCalculator')">حاسبة الباقات</a>
+      <a href="#about" @click="mobileMenuOpen = false; activeSection = 'about'" class="p-3 rounded-xl text-xs font-black" :class="activeSection === 'about' ? 'bg-brand-blue/5 text-brand-blue' : 'text-slate-600'" x-text="t('navAbout')">مزايا الضمان</a>
+      <a 
+        href="https://wa.me/9647740393776"
+        target="_blank"
+        class="p-3.5 rounded-xl bg-brand-blue text-white text-xs font-black text-center flex items-center justify-center gap-2 mt-2"
+      >
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
+        <span x-text="t('whatsAppBtn')">تفعيل واتساب مباشر</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section id="hero" class="pt-32 sm:pt-40 pb-20 relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        
+        <!-- Text Block -->
+        <div class="lg:col-span-7" :class="lang === 'ar' ? 'text-center lg:text-right' : 'text-center lg:text-left'">
+          
+          <!-- Premium Badge -->
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-blue/5 border border-brand-blue/15 text-brand-blue text-[10px] sm:text-xs font-black tracking-wide uppercase mb-6 animate-pulse">
+            <svg class="w-3.5 h-3.5 text-brand-gold" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
+            <span x-text="t('heroBadge')">الوكيل والموزع الرسمي الحصري 💎</span>
+          </div>
+
+          <!-- Headline -->
+          <h2 class="text-3.5xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight leading-[1.2] mb-6">
+            <span x-text="t('heroTitlePart1')">بث ترفيهي ورياضي فائق القوة</span> <br class="hidden sm:inline" />
+            <span class="text-gradient-blue" x-text="t('heroTitlePart2')">بدقة 8K و 4K الحقيقية</span>
+          </h2>
+
+          <!-- Description -->
+          <p class="text-slate-600 text-sm sm:text-base leading-relaxed max-w-2xl mb-10 mx-auto" :class="lang === 'ar' ? 'lg:mr-0' : 'lg:ml-0'" x-text="t('heroDescription')">
+            مرحباً بك في IQTV 4K، المتجر المعتمد الرائد في توفير اشتراكات IPTV الموثوقة. نجمع لك أسرع السيرفرات العالمية (STRONG 8K, PABLO RED, BEST4K) لثبات أسطوري متكامل ومكتبة ضخمة من الأفلام والمسلسلات الحديثة بخدمة مستقرة.
+          </p>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3.5 mb-12">
+            <a 
+              href="#servers"
+              class="px-8 py-4.5 rounded-2xl bg-brand-blue hover:bg-brand-blue-hover text-white font-extrabold text-sm shadow-lg shadow-blue-200 transition-all flex items-center justify-center gap-2"
+            >
+              <span x-text="t('heroViewServersBtn')">استكشف السيرفرات والتحميل</span>
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+            </a>
+            
+            <button 
+              @click="requestFreeTrial()"
+              class="px-8 py-4.5 rounded-2xl bg-white text-slate-800 hover:text-slate-900 border border-slate-200 hover:border-slate-300 font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <svg class="w-4 h-4 text-brand-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5a2 2 0 10-2 2h2zm0 0h4m-4 0H8m0 0v13m0-13h4" /></svg>
+              <span x-text="t('heroTrialBtn')">اطلب تجربة مجانية</span>
+            </button>
+          </div>
+
+          <!-- Mini Stats -->
+          <div class="grid grid-cols-3 gap-4 border-t border-slate-200/80 pt-8 max-w-xl mx-auto" :class="lang === 'ar' ? 'lg:mr-0' : 'lg:ml-0'">
+            <div :class="lang === 'ar' ? 'text-right' : 'text-left'">
+              <div class="font-extrabold text-brand-blue text-sm sm:text-base flex items-center gap-1">
+                <svg class="w-4 h-4 text-brand-blue shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                <span x-text="t('statAutoActivation')">تفعيل تلقائي</span>
+              </div>
+              <p class="text-[10px] sm:text-xs text-slate-500 mt-1" x-text="t('statAutoActivationDesc')">خلال دقائق معدودة من الطلب</p>
+            </div>
+
+            <div class="border-x border-slate-200 px-2" :class="lang === 'ar' ? 'text-right' : 'text-left'">
+              <div class="font-extrabold text-brand-gold text-sm sm:text-base flex items-center gap-1">
+                <svg class="w-4 h-4 text-brand-gold shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
+                <span x-text="t('statWarranty')">ضمان كامل</span>
+              </div>
+              <p class="text-[10px] sm:text-xs text-slate-500 mt-1" x-text="t('statWarrantyDesc')">تعويض وصيانة طوال فترة الاشتراك</p>
+            </div>
+
+            <div :class="lang === 'ar' ? 'text-right' : 'text-left'">
+              <div class="font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-1">
+                <svg class="w-4 h-4 text-brand-blue shrink-0 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+                <span x-text="t('statStability')">خدمة مستقرة</span>
+              </div>
+              <p class="text-[10px] sm:text-xs text-slate-500 mt-1" x-text="t('statStabilityDesc')">خوادم فائقة الأداء وقت المباريات</p>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Hero Card Mockup -->
+        <div class="lg:col-span-5 relative mt-10 lg:mt-0">
+          <div class="absolute inset-0 bg-gradient-to-tr from-brand-blue/10 to-brand-gold/10 rounded-3xl blur-2xl -z-10"></div>
+          <div class="bg-white border border-slate-200 p-6 sm:p-8 rounded-3xl shadow-xl shadow-slate-100 relative">
+            
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
+              <div class="flex items-center gap-1.5">
+                <div class="w-2.5 h-2.5 rounded-full bg-red-400"></div>
+                <div class="w-2.5 h-2.5 rounded-full bg-yellow-400"></div>
+                <div class="w-2.5 h-2.5 rounded-full bg-green-400"></div>
+              </div>
+              <span class="text-[10px] font-mono text-slate-400">IQTV Streaming Platform</span>
+            </div>
+
+            <div class="rounded-2xl bg-gradient-to-br from-slate-900 to-slate-950 p-6 text-white mb-6 overflow-hidden relative shadow-md">
+              <div class="absolute -top-12 -right-12 w-32 h-32 rounded-full bg-brand-blue/20 blur-2xl"></div>
+              <span class="text-[9px] bg-brand-blue px-2.5 py-1 rounded-full font-black text-white tracking-widest uppercase" x-text="t('bestServer')">السيرفر الأفضل</span>
+              <h3 class="text-xl sm:text-2xl font-black mt-3">STRONG 8K</h3>
+              <p class="text-[10px] text-slate-400 mt-1" x-text="lang === 'ar' ? 'عملاق البث المباشر الأكثر طلباً' : 'The most demanded streaming giant'"></p>
+              
+              <div class="mt-6 flex items-center justify-between border-t border-white/5 pt-4">
+                <div>
+                  <div class="text-[8px] text-slate-500 uppercase" x-text="t('liveChannels')">قنوات البث المباشر</div>
+                  <div class="text-xs font-black text-brand-gold" x-text="t('liveChannelsCount')">75,000+ قنوات وسينما</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-[8px] text-slate-500 uppercase" x-text="lang === 'ar' ? 'جودة فائقة' : 'Resolution'">جودة فائقة</div>
+                  <div class="text-xs font-black text-white">8K UHD / HEVC</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-3">
+              <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200/60">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-lg bg-brand-blue/10 flex items-center justify-center text-brand-blue shrink-0">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
+                  </div>
+                  <div :class="lang === 'ar' ? 'text-right' : 'text-left'">
+                    <div class="text-[10px] font-bold text-slate-900" x-text="t('androidApk')">تطبيق أندرويد APK المباشر الأصلي</div>
+                    <div class="text-[9px] text-slate-400" x-text="lang === 'ar' ? 'رابط تنزيل مباشر سريع للغاية' : 'Extremely fast direct download link'">رابط تنزيل مباشر سريع للغاية</div>
+                  </div>
+                </div>
+                <span class="text-[9px] font-bold text-brand-blue bg-brand-blue/5 border border-brand-blue/10 px-2 py-0.5 rounded-md" x-text="t('fastDownload')">تحميل فوري</span>
+              </div>
+
+              <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200/60">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-lg bg-brand-gold/10 flex items-center justify-center text-brand-gold shrink-0">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                  </div>
+                  <div :class="lang === 'ar' ? 'text-right' : 'text-left'">
+                    <div class="text-[10px] font-bold text-slate-900" x-text="lang === 'ar' ? 'مشغل آيفون وآيباد iOS' : 'iOS iPhone & iPad Player'">مشغل آيفون وآيباد iOS</div>
+                    <div class="text-[9px] text-slate-400" x-text="lang === 'ar' ? 'تطبيق NEXT+ ومستكشف Castora' : 'NEXT+ app & Castora explorer'">تطبيق NEXT+ ومستكشف Castora</div>
+                  </div>
+                </div>
+                <span class="text-[9px] font-bold text-brand-gold bg-brand-gold/5 border border-brand-gold/10 px-2 py-0.5 rounded-md">NEXT+</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVERS SECTION -->
+  <section id="servers" class="py-24 bg-white border-y border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- Section Header -->
+      <div class="text-center max-w-2xl mx-auto mb-16">
+        <span class="text-brand-blue font-black text-xs tracking-wider uppercase bg-brand-blue/5 border border-brand-blue/10 px-4 py-2 rounded-full" x-text="t('serversHeaderBadge')">باقات النخبة المتاحة</span>
+        <h2 class="text-3xl font-black text-slate-900 mt-4 tracking-tight" x-text="t('serversHeaderTitle')">اختر خادم المشاهدة المناسب لك</h2>
+        <p class="text-slate-500 mt-2 text-xs sm:text-sm leading-relaxed" x-text="t('serversHeaderDesc')"></p>
+      </div>
+
+      <!-- Servers Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <template x-for="server in getServers()" :key="server.id">
+          <div 
+            @click="openDrawer(server)"
+            class="group relative rounded-3xl bg-white border border-slate-200/80 p-8 flex flex-col justify-between transition-all duration-300 hover:-translate-y-2 hover:border-slate-300 hover:shadow-xl hover:shadow-slate-100 cursor-pointer overflow-hidden"
+            :class="server.id === 'strong-8k' ? 'ring-2 ring-brand-blue/30' : ''"
+          >
+            <div class="absolute top-0 right-0 w-32 h-32 rounded-full bg-brand-blue/5 blur-3xl pointer-events-none -z-10"></div>
+
+            <div>
+              <div class="flex items-center justify-between mb-6">
+                <span class="text-[10px] font-black bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1.5 rounded-full" x-text="server.badge"></span>
+                <span x-show="server.id === 'strong-8k'" class="animate-pulse bg-brand-blue text-white text-[9px] font-black px-2.5 py-1 rounded-full" x-text="t('bestSeller')"></span>
+              </div>
+
+              <h3 class="text-2.5xl font-black text-slate-900 flex items-center gap-2 group-hover:text-brand-blue transition-colors" x-text="server.name"></h3>
+              <p class="text-xs text-slate-500 mt-2 leading-relaxed h-10 overflow-hidden line-clamp-2" x-text="server.tagline"></p>
+
+              <div class="grid grid-cols-2 gap-2 my-6 bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                <div :class="lang === 'ar' ? 'text-right' : 'text-left'">
+                  <div class="text-[8px] text-slate-400 font-bold uppercase" x-text="t('liveChannels')">قنوات البث المباشر</div>
+                  <div class="text-sm font-extrabold text-slate-900 mt-0.5" x-text="server.stats.channels"></div>
+                </div>
+                <div :class="lang === 'ar' ? 'text-right' : 'text-left'">
+                  <div class="text-[8px] text-slate-400 font-bold uppercase" x-text="t('serversQualityLabel')">جودة البث المدعومة</div>
+                  <div class="text-xs font-black text-brand-gold mt-1" x-text="server.stats.quality"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="border-t border-slate-100 pt-6 relative z-10">
+              <div class="flex items-center justify-between mb-4">
+                <span class="text-slate-500 text-xs" x-text="t('serversPriceStarts')">تبدأ التكلفة من</span>
+                <span class="text-xl font-extrabold text-brand-blue" x-text="server.prices[0].price"></span>
+              </div>
+              <button class="w-full py-3.5 rounded-2xl bg-slate-100 group-hover:bg-brand-blue group-hover:text-white text-slate-700 border border-slate-200/60 font-bold text-xs flex items-center justify-center gap-2 transition-all duration-300">
+                <span x-text="t('serversDetailsBtn')">عرض الأسعار والتنزيل</span>
+                <svg class="w-4 h-4 transition-transform group-hover:translate-y-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+              </button>
+            </div>
+          </div>
+        </template>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CALCULATOR SECTION -->
+  <section id="calculator" class="py-24 bg-[#f8fafc]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- Section Header -->
+      <div class="text-center max-w-2xl mx-auto mb-16">
+        <span class="text-brand-blue font-black text-xs tracking-wider uppercase bg-brand-blue/5 border border-brand-blue/10 px-4 py-2 rounded-full" x-text="t('calculatorHeaderBadge')">تخطيط ذكي وحساب مرن</span>
+        <h2 class="text-3xl font-black text-slate-900 mt-4 tracking-tight" x-text="t('calculatorHeaderTitle')">حاسبة باقات الاشتراك التفاعلية</h2>
+        <p class="text-slate-500 mt-2 text-xs sm:text-sm leading-relaxed" x-text="t('calculatorHeaderDesc')"></p>
+      </div>
+
+      <!-- Calculator Card Grid -->
+      <div class="max-w-4xl mx-auto bg-white border border-slate-200 rounded-3xl p-6 sm:p-10 shadow-xl shadow-slate-100 relative overflow-hidden">
+        <div class="absolute -bottom-16 -left-16 w-48 h-48 rounded-full bg-brand-gold/5 blur-3xl pointer-events-none"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          
+          <!-- Column 1: Configurator Options -->
+          <div class="lg:col-span-7">
+            
+            <!-- Server Pick -->
+            <div class="mb-8">
+              <label class="block text-xs font-black text-slate-900 uppercase mb-3" x-text="t('calcSelectLabel')">1. اختر منصة السيرفر</label>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <template x-for="server in getServers()" :key="server.id">
+                  <button 
+                    @click="calcServerId = server.id"
+                    class="p-3 rounded-xl border text-xs font-black text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1.5"
+                    :class="calcServerId === server.id ? 'bg-brand-blue border-brand-blue text-white shadow-md' : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'"
+                  >
+                    <span x-text="server.name"></span>
+                    <span class="text-[8px] opacity-80" x-text="server.stats.quality"></span>
+                  </button>
+                </template>
+              </div>
+            </div>
+
+            <!-- Duration Selection -->
+            <div>
+              <label class="block text-xs font-black text-slate-900 uppercase mb-3" x-text="t('calcDurationLabel')">2. اختر مدة الاشتراك المفضلة</label>
+              <div class="grid grid-cols-2 gap-2">
+                <template x-for="(plan, idx) in getCalcServer().prices" :key="idx">
+                  <button 
+                    @click="calcDurationIndex = idx"
+                    class="p-4.5 rounded-xl border text-center transition-all cursor-pointer relative"
+                    :class="calcDurationIndex === idx ? 'bg-white border-brand-gold ring-2 ring-brand-gold/20 text-slate-900' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'"
+                  >
+                    <span x-show="plan.popular" class="absolute -top-2 left-1/2 -translate-x-1/2 bg-brand-gold text-white text-[8px] font-black px-2 py-0.5 rounded-full whitespace-nowrap" x-text="lang === 'ar' ? 'الأكثر وفرة' : 'Best Value'"></span>
+                    <div class="text-xs font-extrabold" x-text="plan.duration"></div>
+                    <div class="text-[10px] text-slate-400 mt-1" x-text="plan.price"></div>
+                  </button>
+                </template>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Column 2: Visual Calculator Panel -->
+          <div class="lg:col-span-5 bg-slate-50 border border-slate-200/80 rounded-2xl p-6 relative">
+            <span class="absolute top-4 right-4 text-[9px] bg-brand-gold/10 text-brand-gold font-black px-2 py-1 rounded-full" x-text="t('calcPriceBadge')">حساب فوري</span>
+            
+            <div class="mt-4 text-center">
+              <span class="text-xs text-slate-500 font-bold" x-text="t('calcPriceLabel')">التكلفة الكلية للاشتراك</span>
+              <div class="text-3xl sm:text-4xl font-black text-brand-blue my-3 tracking-tight" x-text="getCalcPlan().price"></div>
+              
+              <div class="flex items-center justify-center gap-1.5 text-xs text-slate-600 font-semibold mb-6">
+                <span x-text="getCalcServer().name"></span>
+                <span>/</span>
+                <span x-text="getCalcPlan().duration"></span>
+              </div>
+
+              <!-- Perks Checklist -->
+              <div class="text-right flex flex-col gap-2.5 mb-8 text-[11px] text-slate-600 border-t border-slate-200/60 pt-6">
+                <div class="flex items-center gap-2">
+                  <svg class="w-4 h-4 text-brand-emerald shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                  <span x-text="t('calcFreeActivation')"></span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <svg class="w-4 h-4 text-brand-emerald shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                  <span x-text="t('statWarrantyDesc')"></span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <svg class="w-4 h-4 text-brand-emerald shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                  <span x-text="lang === 'ar' ? 'دعم فني كامل طوال فترة الاشتراك' : 'Full tech support throughout the period'"></span>
+                </div>
+              </div>
+
+              <!-- Order Button -->
+              <button 
+                @click="orderCalculatedPlan()"
+                class="w-full py-4 rounded-2xl bg-brand-blue hover:bg-brand-blue-hover text-white text-xs font-black shadow-lg shadow-blue-200 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                <span x-text="lang === 'ar' ? 'تفعيل وحجز الكود الآن' : 'Claim Code & Activate Now'"></span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- FEATURES / ABOUT SECTION -->
+  <section id="about" class="py-24 bg-white border-y border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- Section Header -->
+      <div class="text-center max-w-2xl mx-auto mb-16">
+        <span class="text-brand-blue font-black text-xs tracking-wider uppercase bg-brand-blue/5 border border-brand-blue/10 px-4 py-2 rounded-full" x-text="t('aboutBadge')">مزايا الوكالة الرسمية</span>
+        <h2 class="text-3xl font-black text-slate-900 mt-4 tracking-tight" x-text="t('aboutTitle')">لماذا يفضل المشتركون متجر IQTV 4K؟</h2>
+        <p class="text-slate-500 mt-2 text-xs sm:text-sm leading-relaxed" x-text="t('aboutDesc')"></p>
+      </div>
+
+      <!-- Feature Bento Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        
+        <!-- Bento item 1 -->
+        <div class="bg-slate-50 border border-slate-200/60 p-8 rounded-3xl transition-all hover:bg-white hover:border-slate-300 hover:shadow-lg hover:shadow-slate-100">
+          <div class="w-12 h-12 rounded-2xl bg-brand-blue/10 text-brand-blue flex items-center justify-center mb-6">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+          </div>
+          <h3 class="text-lg font-black text-slate-900 mb-2" x-text="t('aboutCard1Title')">ثبات وقت الذروة</h3>
+          <p class="text-xs text-slate-500 leading-relaxed" x-text="t('aboutCard1Desc')"></p>
+        </div>
+
+        <!-- Bento item 2 -->
+        <div class="bg-slate-50 border border-slate-200/60 p-8 rounded-3xl transition-all hover:bg-white hover:border-slate-300 hover:shadow-lg hover:shadow-slate-100">
+          <div class="w-12 h-12 rounded-2xl bg-brand-gold/10 text-brand-gold flex items-center justify-center mb-6">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
+          </div>
+          <h3 class="text-lg font-black text-slate-900 mb-2" x-text="t('aboutCard2Title')">ضمان ذهبي معتمد</h3>
+          <p class="text-xs text-slate-500 leading-relaxed" x-text="t('aboutCard2Desc')"></p>
+        </div>
+
+        <!-- Bento item 3 -->
+        <div class="bg-slate-50 border border-slate-200/60 p-8 rounded-3xl transition-all hover:bg-white hover:border-slate-300 hover:shadow-lg hover:shadow-slate-100">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-brand-emerald flex items-center justify-center mb-6">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+          </div>
+          <h3 class="text-lg font-black text-slate-900 mb-2" x-text="t('aboutCard3Title')">دعم فني متواصل</h3>
+          <p class="text-xs text-slate-500 leading-relaxed" x-text="t('aboutCard3Desc')"></p>
+        </div>
+
+        <!-- Bento item 4 -->
+        <div class="bg-slate-50 border border-slate-200/60 p-8 rounded-3xl transition-all hover:bg-white hover:border-slate-300 hover:shadow-lg hover:shadow-slate-100">
+          <div class="w-12 h-12 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center mb-6">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
+          </div>
+          <h3 class="text-lg font-black text-slate-900 mb-2" x-text="t('aboutCard4Title')">مكتبة متجددة يومياً</h3>
+          <p class="text-xs text-slate-500 leading-relaxed" x-text="t('aboutCard4Desc')"></p>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- FAQS SECTION -->
+  <section class="py-24 bg-[#f8fafc]">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6">
+      
+      <!-- Section Header -->
+      <div class="text-center max-w-2xl mx-auto mb-16">
+        <span class="text-brand-blue font-black text-xs tracking-wider uppercase bg-brand-blue/5 border border-brand-blue/10 px-4 py-2 rounded-full" x-text="t('faqBadge')">أسئلة هامة للعملاء</span>
+        <h2 class="text-3xl font-black text-slate-900 mt-4 tracking-tight" x-text="t('faqTitle')">الأسئلة الشائعة ودليل المشاهدة</h2>
+        <p class="text-slate-500 mt-2 text-xs sm:text-sm leading-relaxed" x-text="t('faqDesc')"></p>
+      </div>
+
+      <!-- FAQ Accordion Container -->
+      <div class="flex flex-col gap-4">
+        <template x-for="(faq, idx) in getFaqs()" :key="idx">
+          <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden transition-all duration-300">
+            <button 
+              @click="faqOpenIndex = (faqOpenIndex === idx ? null : idx)"
+              class="w-full p-5 flex items-center justify-between text-slate-800 hover:text-slate-900 hover:bg-slate-50/50 cursor-pointer"
+            >
+              <span class="text-xs sm:text-sm font-black text-slate-900 text-start" x-text="faq.question"></span>
+              <svg 
+                class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-300"
+                :class="faqOpenIndex === idx ? 'rotate-180 text-brand-blue' : ''"
+                fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"
+              >
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            
+            <div 
+              x-show="faqOpenIndex === idx" 
+              x-transition
+              class="border-t border-slate-100 p-5 bg-slate-50 text-xs sm:text-sm text-slate-600 leading-relaxed text-justify"
+              x-text="faq.answer"
+            ></div>
+          </div>
+        </template>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- BOTTOM CALL TO ACTION BANNER -->
+  <section class="py-12 bg-gradient-to-br from-brand-blue to-brand-blue-hover text-white relative overflow-hidden">
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-white/10 via-transparent to-transparent opacity-50"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+      <h3 class="text-xl sm:text-2xl font-black mb-3" x-text="t('bannerTitle')">أفضل جودة بث بدقة فائقة الوضوح 4K / 8K</h3>
+      <p class="text-[11px] sm:text-xs text-white/80 max-w-2xl mx-auto mb-8" x-text="t('bannerDesc')"></p>
+      
+      <a 
+        href="https://wa.me/9647740393776"
+        target="_blank"
+        class="px-8 py-4.5 rounded-2xl bg-white text-brand-blue font-black text-xs hover:scale-105 duration-200 transition-all shadow-lg shadow-blue-900/20 inline-flex items-center gap-2"
+      >
+        <svg class="w-4 h-4 animate-bounce" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
+        <span x-text="t('bannerBtn')">تواصل معنا لتجربة اشتراك مجاني</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- FOOTER SECTION -->
+  <footer class="bg-slate-900 text-slate-400 py-16 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-10 items-start">
+        
+        <!-- Identity block -->
+        <div class="md:col-span-5" :class="lang === 'ar' ? 'text-right' : 'text-left'">
+          <div class="flex items-center gap-2.5 mb-6">
+            <div class="w-9 h-9 rounded-xl border border-brand-blue/30 bg-white/5 flex flex-col items-center justify-center font-black text-brand-blue text-[9px] leading-none">
+              <span>IQTV</span>
+              <span class="text-brand-gold">4K</span>
+            </div>
+            <h4 class="text-base font-black text-white" x-text="t('siteName')">IQTV 4K</h4>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed mb-6" x-text="t('footerDesc')"></p>
+          <div class="flex items-center gap-3">
+            <div class="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-[9px] text-brand-gold font-bold flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-brand-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
+              <span x-text="t('footerLicense')">ترخيص رسمي معتمد</span>
+            </div>
+            <div class="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-[9px] text-brand-blue font-bold flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-brand-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+              <span x-text="t('footerQuality')">تطوير عالي الاستقرار والجودة</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sitemap links -->
+        <div class="md:col-span-3" :class="lang === 'ar' ? 'text-right' : 'text-left'">
+          <h4 class="text-xs font-black text-white uppercase mb-6" x-text="t('footerNavTitle')">خارطة التصفح</h4>
+          <ul class="flex flex-col gap-3 text-xs">
+            <li><a href="#hero" class="hover:text-white transition-colors" x-text="t('navHero')">الرئيسية</a></li>
+            <li><a href="#servers" class="hover:text-white transition-colors" x-text="t('navServers')">السيرفرات والتحميل</a></li>
+            <li><a href="#calculator" class="hover:text-white transition-colors" x-text="t('navCalculator')">حاسبة الباقات</a></li>
+            <li><a href="#about" class="hover:text-white transition-colors" x-text="t('navAbout')">مزايا الضمان</a></li>
+            <li>
+              <button @click="policyModalOpen = true" class="hover:text-white transition-colors text-start cursor-pointer font-semibold text-brand-blue flex items-center gap-1.5">
+                <span x-text="t('footerPolicyBtn')">سياساتنا وقواعد الضمان</span>
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Contact/agency information -->
+        <div class="md:col-span-4" :class="lang === 'ar' ? 'text-right' : 'text-left'">
+          <h4 class="text-xs font-black text-white uppercase mb-6" x-text="t('footerContactTitle')">التواصل والمساعدة</h4>
+          <ul class="flex flex-col gap-3 text-xs leading-relaxed">
+            <li class="flex items-center gap-2" :class="lang === 'ar' ? 'flex-row-reverse' : ''">
+              <svg class="w-4 h-4 text-brand-emerald shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.94.725l.548 2.2a1 1 0 01-.321.988l-1.305.98a10.582 10.582 0 004.872 4.872l.98-1.305a1 1 0 01.988-.321l2.2.548a1 1 0 01.725.94V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>
+              <span x-text="t('footerContactWhatsapp')">دعم فني واتساب مباشر: 07740393776</span>
+            </li>
+            <li class="flex items-center gap-2" :class="lang === 'ar' ? 'flex-row-reverse' : ''">
+              <svg class="w-4 h-4 text-brand-blue shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" /></svg>
+              <span x-text="t('footerContactAgent')">الموزع والوكيل الرسمي لخدمات STRONG 8K</span>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+
+      <div class="border-t border-slate-800 mt-12 pt-8 text-center text-xs text-slate-500">
+        <p x-text="t('footerCopyright')">جميع الحقوق محفوظة لشركاء التوزيع المعتمدين.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- DETAIL DRAWER (SLIDING FROM RIGHT/LEFT BASED ON DIRECTION) -->
+  <div 
+    x-show="drawerOpen" 
+    class="fixed inset-0 z-50 overflow-hidden flex justify-end"
+    style="display: none;"
+  >
+    <!-- Drawer backdrop blur -->
+    <div 
+      @click="closeDrawer()"
+      class="absolute inset-0 bg-slate-900/60 backdrop-blur-md transition-opacity duration-300"
+    ></div>
+
+    <!-- Drawer container -->
+    <div 
+      x-show="drawerOpen"
+      x-transition:enter="transform transition ease-in-out duration-300"
+      :x-transition:enter-start="lang === 'ar' ? '-translate-x-full' : 'translate-x-full'"
+      :x-transition:enter-end="lang === 'ar' ? 'translate-x-0' : 'translate-x-0'"
+      x-transition:leave="transform transition ease-in-out duration-300"
+      :x-transition:leave-start="lang === 'ar' ? 'translate-x-0' : 'translate-x-0'"
+      :x-transition:leave-end="lang === 'ar' ? '-translate-x-full' : 'translate-x-full'"
+      class="relative w-screen max-w-2xl bg-white border-l border-slate-200 text-slate-800 flex flex-col justify-between shadow-2xl z-10 h-full"
+    >
+      <!-- Close Button -->
+      <button 
+        @click="closeDrawer()"
+        class="absolute top-6 w-11 h-11 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-200 cursor-pointer z-50"
+        :class="lang === 'ar' ? 'left-6' : 'right-6'"
+      >
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+      </button>
+
+      <!-- Drawer Body -->
+      <div class="flex-1 overflow-y-auto p-6 sm:p-10 pt-20" x-data="{ copiedIdx: null }">
+        <template x-if="selectedServer">
+          <div>
+            <!-- Header Brand -->
+            <div class="p-6 rounded-3xl bg-slate-50 border border-slate-200 mb-8 overflow-hidden relative">
+              <div class="absolute top-0 right-0 w-32 h-32 rounded-full bg-brand-blue/5 blur-3xl pointer-events-none"></div>
+              
+              <span class="inline-flex px-3.5 py-1.5 rounded-full bg-brand-blue/5 border border-brand-blue/10 text-brand-blue text-[10px] font-black tracking-wider uppercase mb-3" x-text="selectedServer.badge"></span>
+              <h3 class="text-3xl font-black text-slate-900" x-text="selectedServer.name"></h3>
+              <p class="text-slate-600 text-sm mt-2 leading-relaxed" x-text="selectedServer.tagline"></p>
+              
+              <p class="text-slate-600 text-xs mt-4 leading-relaxed text-justify bg-white p-4 rounded-2xl border border-slate-200/80" x-text="selectedServer.description"></p>
+            </div>
+
+            <!-- Stats Mini Grid -->
+            <div class="grid grid-cols-3 gap-3 mb-8">
+              <div class="bg-slate-50 border border-slate-200 p-4 rounded-2xl text-center">
+                <div class="text-[10px] text-slate-400 font-bold uppercase mb-1" x-text="t('liveChannels')">قنوات البث المباشر</div>
+                <div class="text-base font-extrabold text-slate-950" x-text="selectedServer.stats.channels"></div>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 p-4 rounded-2xl text-center">
+                <div class="text-[10px] text-slate-400 font-bold uppercase mb-1" x-text="lang === 'ar' ? 'السينما والمسلسلات' : 'Movies & Series'">السينما والمسلسلات</div>
+                <div class="text-base font-extrabold text-slate-950" x-text="selectedServer.stats.vod"></div>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 p-4 rounded-2xl text-center">
+                <div class="text-[10px] text-slate-400 font-bold uppercase mb-1" x-text="t('serversQualityLabel')">جودة البث المدعومة</div>
+                <div class="text-xs font-bold text-brand-gold mt-1 leading-none" x-text="selectedServer.stats.quality"></div>
+              </div>
+            </div>
+
+            <!-- Subscription Prices -->
+            <div class="mb-10">
+              <h4 class="text-sm font-black text-slate-900 mb-4 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-brand-blue"></span>
+                <span x-text="t('drawerTitlePrices')">أسعار باقات الاشتراك المتوفرة</span>
+              </h4>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <template x-for="(plan, idx) in selectedServer.prices" :key="idx">
+                  <div 
+                    @click="orderPlan(selectedServer.name, plan.duration, plan.price)"
+                    class="p-4 rounded-2xl text-center border transition-all hover:scale-105 duration-200 cursor-pointer relative"
+                    :class="plan.popular ? 'bg-brand-blue/5 border-brand-blue/80 shadow-md' : 'bg-white border-slate-200 hover:border-slate-300'"
+                  >
+                    <span x-show="plan.popular" class="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-brand-blue text-white text-[9px] font-black px-2 py-0.5 rounded-full whitespace-nowrap" x-text="lang === 'ar' ? 'الأكثر مبيعاً 🔥' : 'Best Seller 🔥'"></span>
+                    <div class="text-xs text-slate-500 font-semibold mb-1" x-text="plan.duration"></div>
+                    <div class="text-sm font-black text-slate-900 mb-2" x-text="plan.price"></div>
+                    <span class="inline-block text-[9px] font-extrabold text-brand-blue bg-brand-blue/5 border border-brand-blue/10 px-2.5 py-1 rounded-full hover:bg-brand-blue hover:text-white transition-colors" x-text="t('orderNow')">اطلب الآن</span>
+                  </div>
+                </template>
+              </div>
+            </div>
+
+            <!-- Download Links & Downloader Codes -->
+            <div class="mb-10">
+              <h4 class="text-sm font-black text-slate-900 mb-4 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-brand-blue"></span>
+                <span x-text="t('drawerTitleDownloads')">روابط التحميل وأكواد Downloader الفورية</span>
+              </h4>
+              <div class="flex flex-col gap-3">
+                <template x-for="(dl, idx) in selectedServer.downloads" :key="idx">
+                  <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4.5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+                    <div class="flex items-center gap-3.5 text-start">
+                      <div class="w-11 h-11 rounded-xl bg-white border border-slate-200 text-brand-blue flex items-center justify-center shrink-0 shadow-sm">
+                        <!-- Switchable Icons based on types -->
+                        <template x-if="dl.icon === 'Apple'">
+                          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
+                        </template>
+                        <template x-if="dl.icon === 'Tv'">
+                          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                        </template>
+                        <template x-if="dl.icon === 'Smartphone'">
+                          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
+                        </template>
+                        <template x-if="dl.icon === 'Key'">
+                          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m-2 4a2 2 0 012 2m-8-3a3 3 0 11-6 0 3 3 0 016 0zm6.2-2.1L21 4m-4.5 4.5l-2.4 2.4" /></svg>
+                        </template>
+                        <template x-if="dl.icon === 'Link'">
+                          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
+                        </template>
+                        <template x-if="dl.icon === 'Monitor'">
+                          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                        </template>
+                      </div>
+                      <div class="text-start">
+                        <h5 class="text-xs font-black text-slate-900" x-text="dl.title"></h5>
+                        <p class="text-[10px] text-slate-500 mt-0.5" x-text="dl.detail"></p>
+                      </div>
+                    </div>
+
+                    <div class="flex items-center justify-end shrink-0">
+                      <!-- Link Button -->
+                      <template x-if="dl.isLink">
+                        <a 
+                          :href="dl.action" 
+                          target="_blank" 
+                          class="px-4 py-2.5 rounded-xl bg-brand-blue hover:bg-brand-blue-hover text-white text-xs font-bold flex items-center gap-1.5 transition-all w-full sm:w-auto justify-center"
+                        >
+                          <span x-text="t('downloadApp')">تحميل التطبيق</span>
+                          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                        </a>
+                      </template>
+                      <!-- Copy code block button -->
+                      <template x-if="dl.isCode">
+                        <button 
+                          @click="copyText(dl.action); copiedIdx = idx; setTimeout(() => { copiedIdx = null }, 3000)"
+                          class="px-4 py-2.5 rounded-xl border font-mono text-xs flex items-center gap-2 transition-all cursor-pointer w-full sm:w-auto justify-center"
+                          :class="copiedIdx === idx ? 'bg-emerald-550 bg-brand-emerald text-white border-brand-emerald' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'"
+                        >
+                          <span class="font-extrabold" x-text="dl.action"></span>
+                          <svg x-show="copiedIdx !== idx" class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" /></svg>
+                          <svg x-show="copiedIdx === idx" class="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                        </button>
+                      </template>
+                      <!-- Text display label -->
+                      <template x-if="dl.isText">
+                        <span class="px-4.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 text-xs font-black text-center" x-text="dl.action"></span>
+                      </template>
+                    </div>
+                  </div>
+                </template>
+              </div>
+            </div>
+
+            <!-- Perks / What this server guarantees -->
+            <div class="mb-12">
+              <h4 class="text-sm font-black text-slate-900 mb-4 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-brand-blue"></span>
+                <span x-text="t('drawerTitleGuarantee')">ما الذي يضمنه لك هذا السيرفر؟</span>
+              </h4>
+              <ul class="flex flex-col gap-3 text-xs text-slate-600">
+                <template x-for="(feat, idx) in selectedServer.features" :key="idx">
+                  <li class="flex items-start gap-2 text-justify leading-relaxed">
+                    <svg class="w-4 h-4 text-brand-emerald shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                    <span x-text="feat"></span>
+                  </li>
+                </template>
+              </ul>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <!-- Drawer Bottom Action Footer -->
+      <div class="border-t border-slate-200 p-6 sm:p-10 bg-slate-50 relative z-10" x-show="selectedServer">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-6">
+          <div class="text-start">
+            <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider" x-text="t('drawerFooterOrderLabel')">للاشتراك الفوري المضمون</span>
+            <h5 class="text-xs font-black text-slate-900" x-text="t('drawerFooterOrderDesc')">تواصل مع فريق الدعم الفني المباشر</h5>
+          </div>
+          <button 
+            @click="orderPlan(selectedServer.name, selectedServer.prices[selectedServer.prices.length - 1].duration, selectedServer.prices[selectedServer.prices.length - 1].price)"
+            class="px-6 py-4 rounded-2xl bg-brand-blue hover:bg-brand-blue-hover text-white text-xs font-black shadow-lg shadow-blue-200 flex items-center justify-center gap-2 transition-all cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
+            <span x-text="t('drawerFooterOrderBtn')">طلب تفعيل كود فوري عبر واتساب</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- USAGE POLICY MODAL -->
+  <div 
+    x-show="policyModalOpen" 
+    class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4"
+    style="display: none;"
+  >
+    <div @click="policyModalOpen = false" class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"></div>
+
+    <div class="relative bg-white border border-slate-200 rounded-3xl max-w-xl w-full p-6 sm:p-8 text-slate-800 shadow-2xl z-10 animate-scaleUp">
+      <h3 class="text-xl font-black text-slate-900 mb-3 flex items-center gap-2" :class="lang === 'ar' ? 'text-right' : 'text-left'">
+        <svg class="w-5 h-5 text-brand-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
+        <span x-text="t('policyTitle')">سياسة الاستخدام والضمان الذهبي</span>
+      </h3>
+      <p class="text-xs text-slate-500 leading-relaxed mb-6 text-justify" x-text="t('policyDesc')"></p>
+
+      <div class="flex flex-col gap-4 text-xs text-slate-600 mb-8">
+        <div class="p-4 bg-slate-50 border border-slate-200/60 rounded-2xl text-justify">
+          <strong class="text-slate-900" x-text="t('policyBullet1Title')">الاستخدام الفردي:</strong>
+          <p class="mt-1 leading-relaxed" x-text="t('policyBullet1Desc')"></p>
+        </div>
+        <div class="p-4 bg-slate-50 border border-slate-200/60 rounded-2xl text-justify">
+          <strong class="text-slate-900" x-text="t('policyBullet2Title')">الضمان والتعويض:</strong>
+          <p class="mt-1 leading-relaxed" x-text="t('policyBullet2Desc')"></p>
+        </div>
+        <div class="p-4 bg-slate-50 border border-slate-200/60 rounded-2xl text-justify">
+          <strong class="text-slate-900" x-text="t('policyBullet3Title')">الإنترنت الموصى به:</strong>
+          <p class="mt-1 leading-relaxed" x-text="t('policyBullet3Desc')"></p>
+        </div>
+      </div>
+
+      <button 
+        @click="policyModalOpen = false"
+        class="w-full py-4 rounded-2xl bg-brand-blue hover:bg-brand-blue-hover text-white text-xs font-black transition-all cursor-pointer"
+        x-text="t('policyCloseBtn')"
+      >
+        موافق، إغلاق النافذة
+      </button>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATIONS POPUP -->
+  <div 
+    x-data="{ visible: false, message: '' }"
+    @toast.window="message = $event.detail.text; visible = true; setTimeout(() => { visible = false }, 3000)"
+    x-show="visible"
+    x-transition
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white border border-slate-800 px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-2 text-xs font-bold"
+    style="display: none;"
+  >
+    <svg class="w-4 h-4 text-brand-emerald shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+    <span x-text="message"></span>
+  </div>
+
+  <!-- JAVASCRIPT APP STATE LOGIC (DATASETS AND ACTIONS) -->
+  <script>
+    function appState() {
+      return {
+        lang: 'ar',
+        shrunk: false,
+        activeSection: 'hero',
+        mobileMenuOpen: false,
+        selectedServer: null,
+        drawerOpen: false,
+        policyModalOpen: false,
+        calcServerId: 'strong-8k',
+        calcDurationIndex: 3, // Default to 1 Year (idx 3)
+        faqOpenIndex: null,
+
+        // Language toggle
+        toggleLang() {
+          this.lang = this.lang === 'ar' ? 'en' : 'ar';
+          this.faqOpenIndex = null;
+        },
+
+        // Trigger dynamic translation tags
+        t(key) {
+          const dict = {
+            ar: {
+              siteName: "IQTV 4K",
+              siteTagline: "المتجر المعتمد والأول لاشتراكات IPTV والأجهزة الأصلية",
+              navHero: "الرئيسية",
+              navServers: "السيرفرات والتحميل",
+              navCalculator: "حاسبة الباقات",
+              navAbout: "مزايا الضمان",
+              whatsAppBtn: "تفعيل واتساب مباشر",
+              heroBadge: "الوكيل والموزع الرسمي الحصري 💎",
+              heroTitlePart1: "بث ترفيهي ورياضي فائق القوة",
+              heroTitlePart2: "بدقة 8K و 4K الحقيقية",
+              heroDescription: "مرحباً بك في IQTV 4K، المتجر المعتمد الرائد في توفير اشتراكات IPTV الموثوقة. نجمع لك أسرع السيرفرات العالمية (STRONG 8K, PABLO RED, BEST4K) لثبات أسطوري متكامل ومكتبة ضخمة من الأفلام والمسلسلات الحديثة بخدمة مستقرة.",
+              heroTrialBtn: "اطلب تجربة مجانية",
+              heroViewServersBtn: "استكشف السيرفرات والتحميل",
+              statAutoActivation: "تفعيل تلقائي",
+              statAutoActivationDesc: "خلال دقائق معدودة من الطلب",
+              statWarranty: "ضمان كامل",
+              statWarrantyDesc: "تعويض وصيانة طوال فترة الاشتراك",
+              statStability: "خدمة مستقرة",
+              statStabilityDesc: "خوادم فائقة الأداء وقت المباريات",
+              androidApk: "تطبيق أندرويد APK المباشر الأصلي",
+              fastDownload: "تحميل فوري",
+              bestServer: "السيرفر الأفضل",
+              liveChannels: "قنوات البث المباشر",
+              liveChannelsCount: "75,000+ قنوات وسينما",
+              serversHeaderBadge: "باقات النخبة المتاحة",
+              serversHeaderTitle: "اختر خادم المشاهدة المناسب لك",
+              serversHeaderDesc: "جميع سيرفراتنا عالمية، تمتاز بخدمة مستقرة فائقة الأداء ومتوافقة بالكامل مع جميع الشاشات الذكية والأجهزة اللوحية.",
+              serversQualityLabel: "جودة البث المدعومة",
+              serversPriceStarts: "تبدأ تكلفة الاشتراك من",
+              serversDetailsBtn: "عرض الأسعار والتنزيل",
+              calculatorHeaderBadge: "تخطيط ذكي وحساب مرن",
+              calculatorHeaderTitle: "حاسبة باقات الاشتراك التفاعلية",
+              calculatorHeaderDesc: "اختر منصتك التلفزيونية والمدة الزمنية التي تفضلها، وسوف تحتسب لك التكلفة الإجمالية فوراً مع إمكانية التفعيل المباشر.",
+              calcSelectLabel: "1. اختر منصة السيرفر",
+              calcDurationLabel: "2. اختر مدة الاشتراك المفضلة",
+              calcPriceBadge: "حساب تكلفة فوري ومباشر 📈",
+              calcPriceLabel: "التكلفة الكلية للاشتراك",
+              calcPriceDesc: "سيرفر فعال وأصلي مع ضمان الصيانة والتعويض الذهبي طوال المدة.",
+              calcFreeActivation: "تفعيل مجاني سريع للأجهزة والتحميل",
+              aboutBadge: "مزايا الوكالة الرسمية",
+              aboutTitle: "لماذا يفضل المشتركون متجر IQTV 4K؟",
+              aboutDesc: "نهتم بأدق تفاصيل الجودة ونقدم تجربة مستخدم خالية من التعقيد لراحتك الكاملة.",
+              aboutCard1Title: "ثبات وقت الذروة",
+              aboutCard1Desc: "خوادمنا مجهزة ببروتوكولات مقاومة للضغط تضمن خدمة مستقرة أثناء مباريات دوري أبطال أوروبا والقمم الجماهيرية الكبرى.",
+              aboutCard2Title: "ضمان ذهبي معتمد",
+              aboutCard2Desc: "جميع أكواد الاشتراك لدينا رسمية ومرخصة 100%. نضمن اشتراكك طوال الفترة ونعوضك بكود بديل فوراً في حال حدوث أي توقف.",
+              aboutCard3Title: "دعم فني متواصل",
+              aboutCard3Desc: "فريق دعم متاح لمساعدتك في تنزيل وتفعيل الأكواد وإعداد البرامج على شاشات التلفزيون والأجهزة المحمولة بضغطة زر.",
+              aboutCard4Title: "مكتبة متجددة يومياً",
+              aboutCard4Desc: "قاعدة أفلام ومسلسلات ترفيهية تفوق 110 ألف عنوان، يتم تزويدها بأحدث الحلقات والأفلام الحصرية أولاً بأول.",
+              faqBadge: "أسئلة هامة للعملاء",
+              faqTitle: "الأسئلة الشائعة ودليل المشاهدة",
+              faqDesc: "إليك كل ما تود معرفته عن تفعيل السيرفرات وتشغيلها على أجهزتك الذكية بالتفصيل.",
+              bannerTitle: "أفضل جودة بث بدقة فائقة الوضوح 4K / 8K",
+              bannerDesc: "تفعيل مباشر لأجهزة شاومي ومي بوكس وأجهزة أندرويد وآيفون",
+              bannerBtn: "تواصل معنا لتجربة اشتراك مجاني",
+              policyTitle: "سياسة الاستخدام والضمان الذهبي",
+              policyDesc: "أهلاً بك في متجر IQTV 4K. لضمان حصولك على تجربة مشاهدة ممتازة وخالية من أي مشاكل، يرجى قراءة وتطبيق البنود التالية:",
+              policyBullet1Title: "الاستخدام الفردي:",
+              policyBullet1Desc: "كود التفعيل الممنوح لك مخصص لجهاز واحد في نفس الوقت. يمنع تشغيل نفس الكود على جهازين معاً حتى لا يتم حظره تلقائياً من نظام السيرفر.",
+              policyBullet2Title: "الضمان والتعويض:",
+              policyBullet2Desc: "نوفر لك ضماناً حقيقياً طوال فترة اشتراكك. في حال حدوث أي توقف أو انقطاع خارج عن إرادتك، نقوم بصيانة الخدمة أو توفير كود بديل لك فوراً مجاناً.",
+              policyBullet3Title: "الإنترنت الموصى به:",
+              policyBullet3Desc: "للاستمتاع بجودة الدقة الفائقة الحقيقية بخدمة مستقرة، نوصي باتصال إنترنت مستقر لا يقل عن 20Mbps.",
+              policyCloseBtn: "موافق، إغلاق النافذة",
+              footerDesc: "أقوى باقات القنوات وسيرفرات الـ IPTV في منصة واحدة آمنة وسريعة ومتوافقة مع شاشات سمارت، تطبيقات الجوال والكمبيوتر مع الدعم الفني المتواصل طوال فترة اشتراكك.",
+              footerNavTitle: "خارطة التصفح",
+              footerPolicyBtn: "سياساتنا وقواعد الضمان",
+              footerContactTitle: "التواصل والمساعدة",
+              footerContactWhatsapp: "دعم فني واتساب مباشر: 07740393776",
+              footerContactAgent: "الموزع والوكيل الرسمي لخدمات STRONG 8K",
+              footerCopyright: "جميع الحقوق محفوظة لشركاء التوزيع المعتمدين.",
+              footerLicense: "ترخيص رسمي معتمد",
+              footerQuality: "تطوير عالي الاستقرار والجودة",
+              drawerTitlePrices: "أسعار باقات الاشتراك المتوفرة",
+              drawerTitleDownloads: "روابط التحميل وأكواد Downloader الفورية",
+              drawerTitleGuarantee: "ما الذي يضمنه لك هذا السيرفر؟",
+              drawerFooterOrderLabel: "للاشتراك الفوري المضمون",
+              drawerFooterOrderDesc: "تواصل مع فريق الدعم الفني المباشر",
+              drawerFooterOrderBtn: "طلب تفعيل كود فوري عبر واتساب",
+              bestSeller: "الأكثر مبيعاً 🔥",
+              orderNow: "اطلب الآن",
+              downloadApp: "تحميل التطبيق",
+              copySuccess: "تم نسخ الكود بنجاح: "
+            },
+            en: {
+              siteName: "IQTV 4K",
+              siteTagline: "The certified premier store for IPTV subscriptions & original devices",
+              navHero: "Home",
+              navServers: "Servers & Downloads",
+              navCalculator: "Price Calculator",
+              navAbout: "Guarantees",
+              whatsAppBtn: "Direct WhatsApp",
+              heroBadge: "Exclusive Official Distributor & Agent 💎",
+              heroTitlePart1: "Ultra-Powerful Streaming",
+              heroTitlePart2: "In True 8K & 4K Quality",
+              heroDescription: "Welcome to IQTV 4K, the leading certified store for reliable IPTV subscriptions. We bring you the fastest global servers (STRONG 8K, PABLO RED, BEST4K) for legendary stability and a huge library of movies and series under a stable service.",
+              heroTrialBtn: "Request Free Trial",
+              heroViewServersBtn: "Explore Servers & Downloads",
+              statAutoActivation: "Instant Activation",
+              statAutoActivationDesc: "Within minutes of your order",
+              statWarranty: "Full Warranty",
+              statWarrantyDesc: "Replacement & maintenance throughout the term",
+              statStability: "Stable Service",
+              statStabilityDesc: "High-performance servers during peak times",
+              androidApk: "Direct Original Android APK",
+              fastDownload: "Instant Download",
+              bestServer: "Best Server",
+              liveChannels: "Live Channels",
+              liveChannelsCount: "75,000+ Channels & VOD",
+              serversHeaderBadge: "Elite Available Packages",
+              serversHeaderTitle: "Choose the Perfect Server for You",
+              serversHeaderDesc: "All our servers are global, featuring high-performance stable service and full compatibility with smart TVs, smartphones, and tablets.",
+              serversQualityLabel: "Supported Quality",
+              serversPriceStarts: "Subscription price starts from",
+              serversDetailsBtn: "View Pricing & Download",
+              calculatorHeaderBadge: "Smart Planning & Flexible Calc",
+              calculatorHeaderTitle: "Interactive Subscription Calculator",
+              calculatorHeaderDesc: "Choose your platform and subscription duration to instantly calculate the total cost with immediate activation.",
+              calcSelectLabel: "1. Select Server Platform",
+              calcDurationLabel: "2. Choose Preferred Duration",
+              calcPriceBadge: "Instant & Real-Time Price Calculation 📈",
+              calcPriceLabel: "Total Subscription Cost",
+              calcPriceDesc: "Genuine active server with full maintenance and golden guarantee throughout the period.",
+              calcFreeActivation: "Fast free activation for devices and downloads",
+              aboutBadge: "Official Agency Benefits",
+              aboutTitle: "Why Subscribers Prefer IQTV 4K?",
+              aboutDesc: "We care about the finest quality details and provide an effortless user experience for your absolute comfort.",
+              aboutCard1Title: "Peak-Time Stability",
+              aboutCard1Desc: "Our servers are equipped with anti-congestion protocols ensuring stable service during UEFA Champions League and major sports games.",
+              aboutCard2Title: "Certified Golden Guarantee",
+              aboutCard2Desc: "All our activation codes are 100% official and licensed. We guarantee your subscription throughout the term and replace it instantly if any interruption occurs.",
+              aboutCard3Title: "Continuous Tech Support",
+              aboutCard3Desc: "A dedicated support team is available to help you install, activate, and configure programs on smart TVs and mobile devices easily.",
+              aboutCard4Title: "Daily Updated Library",
+              aboutCard4Desc: "An entertainment database of over 110,000 titles, updated daily with the latest blockbuster movies and Netflix hits.",
+              faqBadge: "Important Client Questions",
+              faqTitle: "FAQs & Watching Guide",
+              faqDesc: "Here is everything you need to know about activating and running servers on your smart devices in detail.",
+              bannerTitle: "Best Quality Streams in Sharp 4K / 8K Resolution",
+              bannerDesc: "Direct activation for Xiaomi, Mi Box, Android TV, and iOS devices",
+              bannerBtn: "Contact Us for a Free Trial",
+              policyTitle: "Usage Policy & Golden Guarantee",
+              policyDesc: "Welcome to IQTV 4K. To ensure you have a legendary viewing experience free of any issues, please read and apply the following terms:",
+              policyBullet1Title: "Single User Device:",
+              policyBullet1Desc: "Your activation code is for a single active device at a time. Streaming on two devices simultaneously is prohibited to prevent automatic server bans.",
+              policyBullet2Title: "Warranty & Coverage:",
+              policyBullet2Desc: "We provide a genuine warranty throughout your subscription. In case of any interruption, we will service the connection or provide a replacement code instantly free of charge.",
+              policyBullet3Title: "Recommended Internet:",
+              policyBullet3Desc: "To enjoy true high-definition resolution with stable service, we recommend a stable internet connection of at least 20Mbps.",
+              policyCloseBtn: "Agree, Close Window",
+              footerDesc: "The most powerful channel lineups and IPTV servers in one secure, fast, and compatible platform with smart TVs, mobile apps, and PCs, with continuous support throughout your subscription.",
+              footerNavTitle: "Sitemap",
+              footerPolicyBtn: "Our Policies & Guarantees",
+              footerContactTitle: "Contact & Help",
+              footerContactWhatsapp: "WhatsApp Support: +9647740393776",
+              footerContactAgent: "Official Distributor & Agent for STRONG 8K",
+              footerCopyright: "All rights reserved to certified distribution partners.",
+              footerLicense: "Certified Licensed Service",
+              footerQuality: "High Stability & High Quality Development",
+              drawerTitlePrices: "Available Pricing & Plans",
+              drawerTitleDownloads: "Download Links & Instant Downloader Codes",
+              drawerTitleGuarantee: "What Does This Server Guarantee?",
+              drawerFooterOrderLabel: "For Guaranteed Instant Subscription",
+              drawerFooterOrderDesc: "Contact our direct technical support team",
+              drawerFooterOrderBtn: "Order Subscription & Instant Activation via WhatsApp",
+              bestSeller: "Best Seller 🔥",
+              orderNow: "Order Now",
+              downloadApp: "Download App",
+              copySuccess: "Code copied successfully: "
+            }
+          };
+          return dict[this.lang][key] || key;
+        },
+
+        // Dataset Providers
+        getServers() {
+          const ar = [
+            {
+              id: "strong-8k",
+              name: "STRONG 8K",
+              badge: "جديد وحصري 🚀",
+              tagline: "عملاق البث الأكثر قوة بدقة 8K الحقيقية وثبات فائق للشبكات.",
+              description: "سيرفر STRONG 8K الأسطوري والجديد كلياً لتقديم تجربة ترفيهية خالية من الحدود بدقة تصل إلى 8K الحقيقية. يتميز بالسرعة الفائقة وتعدد المشغلات الرسمية المتوافقة مع جميع الشاشات لتوفير خدمة مستقرة بنسبة 100% أثناء المباريات الكبرى ومكتبة ضخمة جداً من الأفلام والمسلسلات الحصرية.",
+              stats: { channels: "75,000+", vod: "110,000+", quality: "8K / 4K UHD" },
+              downloads: [
+                { icon: "Apple", title: "تطبيق أجهزة آبل (iOS / iPhone / iPad)", detail: "استخدم تطبيق NEXT+ أو تطبيق Castora للتشغيل", action: "NEXT+ / Castora", isText: true },
+                { icon: "Key", title: "كود السيرفر / كود التفعيل لأجهزة آبل", detail: "أدخل الرمز التالي داخل تطبيق NEXT+ أو Castora للاتصال الفوري", action: "700", isCode: true },
+                { icon: "Tv", title: "تطبيق 8K Player VIP (أندرويد / شاشات)", detail: "كود التحميل السريع عبر تطبيق Downloader للشاشات وأجهزة الأندرويد", action: "439873", isCode: true },
+                { icon: "Tv", title: "تطبيق Fast 8K Player (أندرويد / شاشات)", detail: "كود التحميل السريع عبر تطبيق Downloader للشاشات وأجهزة الأندرويد", action: "948558", isCode: true },
+                { icon: "Tv", title: "تطبيق Strong 4K (أندرويد / شاشات)", detail: "كود التحميل السريع عبر تطبيق Downloader للشاشات وأجهزة الأندرويد", action: "695473", isCode: true },
+                { icon: "Tv", title: "تطبيق Strong Power (أندرويد / شاشات)", detail: "كود التحميل السريع عبر تطبيق Downloader للشاشات وأجهزة الأندرويد", action: "109173", isCode: true }
+              ],
+              prices: [
+                { duration: "شهر واحد", price: "10,000 د.ع" },
+                { duration: "3 أشهر", price: "20,000 د.ع" },
+                { duration: "6 أشهر", price: "35,000 د.ع" },
+                { duration: "سنة كاملة 👑", price: "65,000 د.ع", popular: true }
+              ],
+              features: [
+                "دعم حقيقي لجودة البث بدقة 8K و 4K فائقة الوضوح وبأقل استهلاك بيانات",
+                "تشكيلة مشغلات ذكية متعددة متوافقة بالكامل مع شاشات التلفزيون والأندرويد",
+                "تطبيق NEXT+ وتطبيق Castora لأجهزة آبل بكود تفعيل موحد وسهل (700)",
+                "ثبات أسطوري متناهي وتوفير خدمة مستقرة أثناء بث القمم الرياضية والمباريات المباشرة الكبرى"
+              ]
+            },
+            {
+              id: "best-4k",
+              name: "BEST4K",
+              badge: "الأكثر شعبية ⭐",
+              tagline: "منصة المشاهد الرياضي والترفيهي المستقر عالي الوضوح.",
+              description: "سيرفر رياضي وترفيهي احترافي يتميز بالسرعة الفائقة مع خدمة مستقرة وممتازة للبث المباشر أثناء المباريات الكبرى والبطولات المصيرية بدقة 4K حقيقية، مع تشكيلة قنوات عالمية ضخمة تلبي كافة احتياجات العائلة والأفراد.",
+              stats: { channels: "55,000+", vod: "80,000+", quality: "4K UHD True" },
+              downloads: [
+                { icon: "Smartphone", title: "تنزيل تطبيق أندرويد", detail: "ملف APK مخصص سريع وتفاعلي وسهل الاستخدام", action: "https://sh-apps.cyou/apk/BEST4K.apk", isLink: true },
+                { icon: "Tv", title: "كود Downloader للشاشات", detail: "كود التحميل السريع لشاشات التلفزيون والأجهزة الذكية", action: "4056700", isCode: true },
+                { icon: "Apple", title: "أجهزة الآيفون والآيباد iOS", detail: "ثبت المشغلات NEXT+ و Castora واستمتع بالاشتراك", action: "NEXT+ / CASTORA", isText: true },
+                { icon: "Key", title: "رمز التفعيل لتطبيقات iOS", detail: "أدخل الكود لتفعيل خوادم آبل", action: "4949", isCode: true }
+              ],
+              prices: [
+                { duration: "شهر واحد", price: "7,000 د.ع" },
+                { duration: "3 أشهر", price: "12,000 د.ع", popular: true },
+                { duration: "6 أشهر", price: "20,000 د.ع" },
+                { duration: "سنة كاملة", price: "30,000 د.ع" }
+              ],
+              features: [
+                "تغطية كاملة وشاملة لكل البطولات العربية والعالمية بدقة 4K",
+                "توازن ذكي يوفر خدمة مستقرة ويمنع تباطؤ القناة أو انقطاع الصوت ومتابعة ممتازة",
+                "واجهات تشغيل بسيطة تمكن الكبار والأطفال من تصفح المحتوى بمرونة"
+              ]
+            },
+            {
+              id: "max-tv-pro",
+              name: "MAX TV PRO",
+              badge: "سحر الترفيه المتكامل 🍿",
+              tagline: "أكبر الأرشيفات للأفلام والسينما والشاشات السريعة.",
+              description: "أقوى مكتبة ترفيهية وقنوات عالمية مباشرة. صُمم السيرفر ليتوافق بسلاسة تامة مع جميع شاشات الاندرويد والـ iOS وأجهزة الكمبيوتر ليوفر خدمة مستقرة وتجربة سينما حقيقية داخل منزلك.",
+              stats: { channels: "15,000+", vod: "30,000+", quality: "FHD / 4K Sharped" },
+              downloads: [
+                { icon: "Smartphone", title: "تحميل مخصص للاندرويد", detail: "اضغط لتنزيل التطبيق للاندرويد والتلفاز", action: "https://www.mediafire.com/file/aynt5054tdllmmb/Max-TV-Pro-active.apk/file", isLink: true },
+                { icon: "Tv", title: "أكواد ومنافذ Downloader الشاشات", detail: "أكواد التنزيل: 2606779 (الفعال والنشط) | 183324 (للـ 4K)", action: "2606779", isCode: true },
+                { icon: "Apple", title: "آبل iOS (تطبيقات)", detail: "استخدم NEXT+ أو تطبيق CASTORA بكود تفعيل: max", action: "max", isCode: true }
+              ],
+              prices: [
+                { duration: "شهر واحد", price: "5,000 د.ع" },
+                { duration: "3 أشهر", price: "10,000 د.ع", popular: true },
+                { duration: "6 أشهر", price: "15,000 د.ع" },
+                { duration: "سنة كاملة", price: "22,000 د.ع" }
+              ],
+              features: [
+                "دعم تشغيل الكمبيوتر والأجهزة المكتبية بسهولة تامة",
+                "أفضل ترتيب للأفلام الأجنبية والمسلسلات الحصرية بمكان واحد",
+                "خدمة مستقرة وسرعة فائقة في التنقل بين القنوات والأفلام والترجمة الفورية"
+              ]
+            },
+            {
+              id: "family-4k",
+              name: "FAMILY 4K",
+              badge: "الخيار الآمن للبيت والعوائل 👨‍👩‍👧‍👦",
+              tagline: "أرتب السيرفرات تصفحاً وقوائم مناسبة لكافة العائلات.",
+              description: "منصة ترفيهية متكاملة تضم آلاف القنوات العالمية والأفلام والمسلسلات الحصرية، مع دعم الجودة العالية 4K وتقديم خدمة مستقرة وسريعة على مختلف الأجهزة بدون مشاكل.",
+              stats: { channels: "15,000+", vod: "30,000+", quality: "HD / Full HD / 4K" },
+              downloads: [
+                { icon: "Smartphone", title: "تطبيق قوقل بلاي", detail: "للتحميل الرسمي المباشر سريعاً من متجر Google Play", action: "https://play.google.com/store/apps/details?id=com.shadeed.familypro", isLink: true },
+                { icon: "Tv", title: "أكواد تطبيق Downloader الشاشات", detail: "رقم التحميل السريع الفعال: 630379 (نشط عائلي) | 919624 (PRO)", action: "630379", isCode: true }
+              ],
+              prices: [
+                { duration: "6 أشهر", price: "15,000 د.ع", popular: true },
+                { duration: "سنة كاملة", price: "22,000 د.ع" }
+              ],
+              features: [
+                "محتوى منوع ومختار ليكون آمناً وملائماً لأطفالك وكافة عائلتك",
+                "سلاسة ممتازة للعمل على شبكات الجيل الرابع والإنترنت الأرضي بـخدمة مستقرة",
+                "تقسيم فئات منظم ومرقم وتحديث السيرفر دائم وتلقائي"
+              ]
+            },
+            {
+              id: "pablo-red",
+              name: "PABLO RED",
+              badge: "وحش المباريات وثورة البث 🔥",
+              tagline: "تغطية كاملة وثبات كروي من حديد صلب.",
+              description: "خدمة الترفيه الأولى وتوفير خدمة مستقرة وممتازة في قنوات البث المباشر والأفلام والمسلسلات الحديثة. صُمم هذا السيرفر الأسطوري ليقاوم أشد الضغوطات والازدحامات الرقمية الكبرى، ليكون مستعداً بالكامل لتغطية كبرى الفعاليات والمباريات الرياضية في أي وقت.",
+              stats: { channels: "5,350+", vod: "60,000+", quality: "4K UHD ULTRA STABLE" },
+              downloads: [
+                { icon: "Link", title: "رابط أندرويد APK المباشر الأصلي", detail: "تنزيل وتثبيت بشكل مباشر وبسرعة عالية", action: "https://fhd.cx", isLink: true },
+                { icon: "Tv", title: "كود Downloader للشاشات والأجهزة", detail: "الكود السريع للتنزيل الفوري: 9568447", action: "9568447", isCode: true },
+                { icon: "Apple", title: "مشغل الآيفون والآيباد iOS", detail: "تتطبيقات NEXT+ و Castora لآيفون بكود تفعيل: 111", action: "111", isCode: true },
+                { icon: "Monitor", title: "الشاشات الذكية (سامسونج وال جي)", detail: "يدعم التشغيل الفخم وبجودة عالية عبر مشغل IBO PLAYER المعتمد", action: "IBO PLAYER", isText: true }
+              ],
+              prices: [
+                { duration: "شهر واحد", price: "5,000 د.ع" },
+                { duration: "3 أشهر", price: "10,000 د.ع" },
+                { duration: "6 أشهر", price: "15,000 د.ع" },
+                { duration: "سنة كاملة 🏆", price: "30,000 د.ع", popular: true }
+              ],
+              features: [
+                "خدمة مستقرة وأداء يمنع تقلب شبكتك",
+                "ترتيب مميز ومجلد أفلام ومسلسلات حديثة يتم تجديده وإضافة تحديث يومي",
+                "تطبيق رسمي فائق السرعة على التلفاز والجوال والأجهزة اللوحية"
+              ]
+            }
+          ];
+
+          const en = [
+            {
+              id: "strong-8k",
+              name: "STRONG 8K",
+              badge: "New & Exclusive 🚀",
+              tagline: "The most powerful streaming giant in true 8K with extreme stability.",
+              description: "The legendary and all-new STRONG 8K server, built to deliver an infinite entertainment experience in true 8K resolution. It features high speed and compatibility with all Android and Apple screens to ensure 100% stable service during major sporting events, alongside an enormous library of movies and series.",
+              stats: { channels: "75,000+", vod: "110,000+", quality: "8K / 4K UHD" },
+              downloads: [
+                { icon: "Apple", title: "Apple Devices App (iOS / iPhone / iPad)", detail: "Use NEXT+ or Castora App to start playing", action: "NEXT+ / Castora", isText: true },
+                { icon: "Key", title: "Server / Activation Code for Apple Apps", detail: "Enter the following code inside NEXT+ or Castora App for instant connection", action: "700", isCode: true },
+                { icon: "Tv", title: "8K Player VIP App (Android / Smart Screens)", detail: "Quick download code via Downloader App for TV & Android devices", action: "439873", isCode: true },
+                { icon: "Tv", title: "Fast 8K Player App (Android / Smart Screens)", detail: "Quick download code via Downloader App for TV & Android devices", action: "948558", isCode: true },
+                { icon: "Tv", title: "Strong 4K App (Android / Smart Screens)", detail: "Quick download code via Downloader App for TV & Android devices", action: "695473", isCode: true },
+                { icon: "Tv", title: "Strong Power App (Android / Smart Screens)", detail: "Quick download code via Downloader App for TV & Android devices", action: "109173", isCode: true }
+              ],
+              prices: [
+                { duration: "1 Month", price: "10,000 IQD" },
+                { duration: "3 Months", price: "20,000 IQD" },
+                { duration: "6 Months", price: "35,000 IQD" },
+                { duration: "1 Year 👑", price: "65,000 IQD", popular: true }
+              ],
+              features: [
+                "True 8K & 4K UHD streaming quality with minimal data consumption",
+                "Multiple smart players fully compatible with all TVs and Android platforms",
+                "Unified easy activation code (700) for Apple NEXT+ and Castora players",
+                "Extreme reliability providing a stable service during live football games and major tournaments"
+              ]
+            },
+            {
+              id: "best-4k",
+              name: "BEST4K",
+              badge: "Most Popular ⭐",
+              tagline: "The ultimate stable platform for sports and entertainment lovers.",
+              description: "A professional sports and entertainment server featuring ultra speed and a highly stable service for live match broadcasts and championships in sharp true 4K quality, with a massive catalog of global channels.",
+              stats: { channels: "55,000+", vod: "80,000+", quality: "4K UHD True" },
+              downloads: [
+                { icon: "Smartphone", title: "Download Android App", detail: "Custom APK file, quick, interactive and easy to use", action: "https://sh-apps.cyou/apk/BEST4K.apk", isLink: true },
+                { icon: "Tv", title: "Downloader Code for TV Screens", detail: "Fast download code for smart TVs and Android TV boxes", action: "4056700", isCode: true },
+                { icon: "Apple", title: "iOS iPhones & iPads", detail: "Install NEXT+ or Castora players to start", action: "NEXT+ / CASTORA", isText: true },
+                { icon: "Key", title: "Activation Code for iOS Apps", detail: "Enter this key to activate iOS servers", action: "4949", isCode: true }
+              ],
+              prices: [
+                { duration: "1 Month", price: "7,000 IQD" },
+                { duration: "3 Months", price: "12,000 IQD", popular: true },
+                { duration: "6 Months", price: "20,000 IQD" },
+                { duration: "1 Year", price: "30,000 IQD" }
+              ],
+              features: [
+                "Comprehensive, rich coverage of all sports leagues in 4K",
+                "Smart traffic balancing that ensures stable service and prevents channel delays or sound cuts",
+                "Extremely simple user interfaces allowing kids and elderly to navigate with ease"
+              ]
+            },
+            {
+              id: "max-tv-pro",
+              name: "MAX TV PRO",
+              badge: "Cinema & VOD Magic 🍿",
+              tagline: "The largest catalog for films, shows, and high-speed streaming.",
+              description: "A colossal entertainment library and live channels. Tailored for absolute compatibility with Android, iOS, and PC platforms, delivering a genuine stable service and cinema experience directly inside your home.",
+              stats: { channels: "15,000+", vod: "30,000+", quality: "FHD / 4K Sharped" },
+              downloads: [
+                { icon: "Smartphone", title: "Android Dedicated Download", detail: "Click to download the application for Android and Android TV", action: "https://www.mediafire.com/file/aynt5054tdllmmb/Max-TV-Pro-active.apk/file", isLink: true },
+                { icon: "Tv", title: "TV Downloader Codes & Shortcuts", detail: "Codes: 2606779 (Active/Recommended) | 183324 (Alternative 4K)", action: "2606779", isCode: true },
+                { icon: "Apple", title: "Apple iOS Applications", detail: "Use NEXT+ or CASTORA application with activation code: max", action: "max", isCode: true }
+              ],
+              prices: [
+                { duration: "1 Month", price: "5,000 IQD" },
+                { duration: "3 Months", price: "10,000 IQD", popular: true },
+                { duration: "6 Months", price: "15,000 IQD" },
+                { duration: "1 Year", price: "22,000 IQD" }
+              ],
+              features: [
+                "Full support for PC, MacOS, and desktop devices",
+                "Perfect categorizations of the latest movies and series in one place",
+                "Stable service and high-speed navigation with multi-language subtitle configurations"
+              ]
+            },
+            {
+              id: "family-4k",
+              name: "FAMILY 4K",
+              badge: "Safe Family Choice 👨‍👩‍👧‍👦",
+              tagline: "The neatest and cleanest menus tailored for family homes.",
+              description: "A comprehensive family-friendly platform with thousands of international channels, movies, and exclusive series. Offers a highly stable service and fast operation across multiple smart platforms.",
+              stats: { channels: "15,000+", vod: "30,000+", quality: "HD / Full HD / 4K" },
+              downloads: [
+                { icon: "Smartphone", title: "Official Google Play App", detail: "Download directly from the Google Play Store for your android devices", action: "https://play.google.com/store/apps/details?id=com.shadeed.familypro", isLink: true },
+                { icon: "Tv", title: "TV Screens Downloader Codes", detail: "Fast TV download code: 630379 (Active Family) | 919624 (PRO alternative)", action: "630379", isCode: true }
+              ],
+              prices: [
+                { duration: "6 Months", price: "15,000 IQD", popular: true },
+                { duration: "1 Year", price: "22,000 IQD" }
+              ],
+              features: [
+                "Curated, safe content thoroughly checked and filtered for children and families",
+                "Performs beautifully even on 4G cellular networks and average broadband speeds with highly stable service",
+                "Strictly organized sections, numerical indexes, and fully automatic real-time server updates"
+              ]
+            },
+            {
+              id: "pablo-red",
+              name: "PABLO RED",
+              badge: "Unrivaled Match Server 🔥",
+              tagline: "Full athletic coverage with unmatched high performance.",
+              description: "The premium choice for live TV channels, cinematic blockbusters, and daily updated series. Custom engineered to resist heavy traffic peaks and major network bottlenecks, so you are always fully prepared to enjoy a stable service during main sporting events.",
+              stats: { channels: "5,350+", vod: "60,000+", quality: "4K UHD ULTRA STABLE" },
+              downloads: [
+                { icon: "Link", title: "Direct Original Android APK", detail: "High-speed direct secure link download and instant installation", action: "https://fhd.cx", isLink: true },
+                { icon: "Tv", title: "Smart TV Downloader Code", detail: "The fast-track installer code: 9568447", action: "9568447", isCode: true },
+                { icon: "Apple", title: "Apple iOS Players Configuration", detail: "Compatible with NEXT+ & Castora apps using activation code: 111", action: "111", isCode: true },
+                { icon: "Monitor", title: "Smart Screen Players (Samsung / LG)", detail: "Premium high-fidelity streaming supported via the official IBO PLAYER", action: "IBO PLAYER", isText: true }
+              ],
+              prices: [
+                { duration: "1 Month", price: "5,000 IQD" },
+                { duration: "3 Months", price: "10,000 IQD" },
+                { duration: "6 Months", price: "15,000 IQD" },
+                { duration: "1 Year 🏆", price: "30,000 IQD", popular: true }
+              ],
+              features: [
+                "Stable service and performance optimized to match your local connection speed",
+                "Beautiful classification layout with a daily VOD catalog updating with Netflix/Disney hits",
+                "Lightweight, official, lag-free apps for TVs, phones, tablets, and media streaming boxes"
+              ]
+            }
+          ];
+
+          return this.lang === 'ar' ? ar : en;
+        },
+
+        getFaqs() {
+          const ar = [
+            {
+              question: "كيف أقوم بتثبيت السيرفر على شاشات التلفزيون (Xiaomi / Firestick)؟",
+              answer: "الأمر غاية في البساطة! قم بتنزيل تطبيق 'Downloader' المجاني من متجر الشاشة، ثم اكتب الكود الموضح في نافذة تحميل السيرفر المختار. سيبدأ التطبيق بتحميل وتثبيت ملف الـ IPTV الخاص بك تلقائياً لتوفير خدمة مستقرة وسهلة!"
+            },
+            {
+              question: "هل يمكنني تشغيل الاشتراك على أكثر من جهاز؟",
+              answer: "جميع الاشتراكات مخصصة للعمل على جهاز واحد في نفس الوقت لمنع حظر الكود من السيرفر. لكن يمكنك تثبيته على عدة أجهزة وتفعيله عليها، وتشغيل جهاز واحد فقط في المرة الواحدة."
+            },
+            {
+              question: "ما هي السرعة المطلوبة لتشغيل بث 4K بمستويات مستقرة؟",
+              answer: "نوصي باتصال إنترنت مستقر لا يقل عن 20 ميجابت بالثانية (Mbps) للتمتع بالبث بدقة 4K الحقيقية وبـخدمة مستقرة. بالنسبة للجودة المتوسطة والـ HD، فإن سرعة 8-10 ميجابت كافية جداً."
+            },
+            {
+              question: "كيف أحصل على الدعم والضمان طوال فترة الاشتراك؟",
+              answer: "بصفتنا الوكيل الأول والمعتمد، نضمن لك الكود طوال فترة صلاحيته. وفي حال حدوث أي استفسار، تواصل معنا فوراً عبر زر الدعم المباشر على واتساب وسيقوم فريقنا بحل المشكلة وتوفير اللازم فوراً."
+            }
+          ];
+
+          const en = [
+            {
+              question: "How do I install the server on my TV (Xiaomi / Firestick)?",
+              answer: "It is extremely simple! Download the free 'Downloader' application from your TV store, then type the direct numeric code mentioned in the downloads panel of your chosen server. The app will automatically fetch and install your custom IPTV player!"
+            },
+            {
+              question: "Can I run my subscription on multiple devices simultaneously?",
+              answer: "All subscriptions are designed to work on one active device at any given time to prevent automated server bans. However, you can configure it on multiple devices and stream on one screen at a time."
+            },
+            {
+              question: "What internet speed is required to stream 4K under stable service?",
+              answer: "We recommend a stable connection of at least 20 Mbps for a seamless, stable service in true 4K resolution. For standard FHD and HD streams, 8-10 Mbps is perfectly adequate."
+            },
+            {
+              question: "How do I claim my warranty and support during my subscription?",
+              answer: "As the primary certified agent, we fully guarantee your activation codes throughout their entire validity period. In case of any questions, simply contact us via WhatsApp support, and our team will assist you immediately."
+            }
+          ];
+
+          return this.lang === 'ar' ? ar : en;
+        },
+
+        // Calculator logic
+        getCalcServer() {
+          return this.getServers().find(s => s.id === this.calcServerId) || this.getServers()[0];
+        },
+
+        getCalcPlan() {
+          const s = this.getCalcServer();
+          return s.prices[this.calcDurationIndex] || s.prices[0];
+        },
+
+        // UI drawer functions
+        openDrawer(server) {
+          this.selectedServer = server;
+          this.drawerOpen = true;
+          document.body.style.overflow = 'hidden';
+        },
+
+        closeDrawer() {
+          this.drawerOpen = false;
+          document.body.style.overflow = 'auto';
+        },
+
+        // Clipboard Action
+        copyText(text) {
+          navigator.clipboard.writeText(text).then(() => {
+            window.dispatchEvent(new CustomEvent('toast', { detail: { text: this.t('copySuccess') + text } }));
+          });
+        },
+
+        // WhatsApp trigger handlers
+        orderPlan(serverName, duration, price) {
+          const msg = this.lang === 'ar'
+            ? `مرحباً متجر IQTV 4K، أود الاشتراك في سيرفر ${serverName} لمدة ${duration} بقيمة ${price}. يرجى تزويدي بطريقة الدفع ومباشرة التفعيل.`
+            : `Hello IQTV 4K, I would like to subscribe to the ${serverName} server for ${duration} at the price of ${price}. Please provide payment options and activate.`;
+          window.open(`https://wa.me/9647740393776?text=${encodeURIComponent(msg)}`, '_blank');
+        },
+
+        orderCalculatedPlan() {
+          const s = this.getCalcServer();
+          const p = this.getCalcPlan();
+          const msg = this.lang === 'ar'
+            ? `مرحباً متجر IQTV 4K، قمت بحساب باقتي المخصصة عبر موقعكم وأود الاشتراك في:\nالسيرفر: ${s.name}\nالمدة: ${p.duration}\nالتكلفة الإجمالية: ${p.price}.\nيرجى تزويدي ببيانات التفعيل الفوري.`
+            : `Hello IQTV 4K, I calculated my customized package on your website and would like to order:\nServer: ${s.name}\nDuration: ${p.duration}\nTotal Cost: ${p.price}.\nPlease provide instant activation details.`;
+          window.open(`https://wa.me/9647740393776?text=${encodeURIComponent(msg)}`, '_blank');
+        },
+
+        requestFreeTrial() {
+          const msg = this.lang === 'ar'
+            ? "مرحباً متجر IQTV 4K، أود طلب تجربة مجانية لمدة 12 ساعة لتجربة جودة واستقرار البث المباشر بخدمة مستقرة."
+            : "Hello IQTV 4K, I would like to request a free 12-hour trial to experience the live streaming quality under a stable service.";
+          window.open(`https://wa.me/9647740393776?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+      }
+    }
+  </script>
+</body>
+</html>
